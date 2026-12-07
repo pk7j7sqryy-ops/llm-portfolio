@@ -71,12 +71,12 @@
 | 项目                | 关键指标                       | 变化                   |
 | ----------------- | -------------------------- | -------------------- |
 | **Text2Sql-GRPO**  | pass@1                     | 38.78% → **77.55%**（+38.77pt，翻倍） |
+| **e-commerce-xr-dpo** | 客服 Agent 决策质量         | DPO 训练收益设计（未启动）        |
 | **pytrio_jev**     | Intern-Decision 5 项评测平均准确率  | 76.30% → **83.37%**（+7.07%） |
 | **pytrio_jev**     | AWQ INT4 参数显存             | 9.31 GiB → **4.22 GiB**（-54.7%） |
 | **pytrio_jev**     | 512token / 128 并发 RPS       | 7.00 → **13.48**（+92.57%） |
 | **pytrio_jev**     | P99 延迟                     | 28.03s → **9.50s**（-66.11%） |
 | **js-sft**         | RAGAS 五项指标评测               | SFT 前后完整消融对比          |
-| **e-commerce-xr-dpo** | 客服 Agent 决策质量         | DPO 训练收益设计（未启动）        |
 
 ---
 
@@ -88,8 +88,8 @@
 | 模型架构      | [Transformer-From-Scratch](https://github.com/pk7j7sqryy-ops/Transformer-From-Scratch) | PyTorch 从零实现 Encoder–Decoder Transformer 并训练翻译 |
 | 训练微调/部署量化 | [pytrio\_jev](https://github.com/pk7j7sqryy-ops/pytrio_jev)                            | LoRA 微调 + AWQ 量化 + 推理部署 Jev 决策模型全流程            |
 | 训练微调      | [js-sft](https://github.com/pk7j7sqryy-ops/js-sft)                                     | RAG 生成侧 SFT 消融实验与 RAGAS 评测                     |
-| 训练微调/DPO  | [e-commerce-xr-dpo](https://github.com/pk7j7sqryy-ops/e-commerce-xr-dpo)               | 电商客服 Agent 的 DPO 训练工作区与评测闭环设计                 |
 | 强化学习/GRPO | [Text2Sql-GRPO](https://github.com/pk7j7sqryy-ops/Text2Sql-GRPO)                       | GRPO 强化学习把 Text2SQL 正确率翻倍                      |
+| 强化学习/DPO  | [e-commerce-xr-dpo](https://github.com/pk7j7sqryy-ops/e-commerce-xr-dpo)               | 电商客服 Agent 的 DPO 训练工作区与评测闭环设计                 |
 | 其他知识      | [Three\_Monkeys\_Toolbox](https://github.com/pk7j7sqryy-ops/Three_Monkeys_Toolbox)     | AI / 安全 / Skill 工程化个人项目集合                      |
 | 其他知识      | [dsh-Dynamic-Island](https://github.com/pk7j7sqryy-ops/dsh-Dynamic-Island)             | DeepSeek Harness「灵动岛」Agent 状态插件                |
 | 其他知识      | [dsh-token-pet](https://github.com/pk7j7sqryy-ops/dsh-token-pet)                       | DeepSeek Harness「布布」Token 用量 + 天气插件            |
@@ -146,21 +146,11 @@
   - 生成「参考内容不足」拒绝样本提升鲁棒性，梯度裁剪（grad norm）等配置带单元测试
   - 输出 HTML 指标对比报告（跨实验折线图 + 相邻实验差值标注）
 
-### 🔹 [e-commerce-xr-dpo](https://github.com/pk7j7sqryy-ops/e-commerce-xr-dpo)
-
-电商客服 Agent 的 **DPO 训练工作区**：用评测找出「模型值得训练的问题」，再用同题对照证明训练收益。以订单与物流为主场景，对齐客服最终回复的四种决策（`ANSWER` / `CLARIFY` / `DECLINE` / `REQUEST_HANDOFF`），基座 `Qwen3.5-4B`、全程不启用 JEV。（v0.1 设计稿，训练尚未启动）
-
-- **核心技术点 / 亮点**
-  - 一套可落地的**评估指标体系**：任务成功率、工具选择/参数/调用准确率、无依据作答率、误拒率、转人工召回/精确率、事实准确率等，并定义指标与标注字段、运行字段的映射关系
-  - **四类数据分区隔离**：业务回归集 / 训练开发集 / 独立 holdout / 高风险门禁集，训练调参前冻结 holdout，避免数据泄漏
-  - 单条样本字段草案（`expected_types` / `allowed_tool_sequences` / `required_tools` / `success_criteria` 等）与「规则判分优先 + 人工抽验兜底」的评估方式
-  - **安全门禁**：越权或未经允许的写操作不算进平均分，确认发生一次即不通过
-
 ---
 
 ## 🚀 三、强化学习
 
-> Agentic RL：用 GRPO 把真实任务准确率拉上去。
+> Agentic RL：用 GRPO 拉准确率、DPO 对齐偏好，把真实任务的决策质量提上去。
 
 ### 🔹 [Text2Sql-GRPO](https://github.com/pk7j7sqryy-ops/Text2Sql-GRPO)
 
@@ -171,6 +161,16 @@
   - LangGraph 编排 DataAgent + PyTRIO 训练客户端，基座模型 `Qwen/Qwen3.5-4B`
   - SQLAlchemy async + asyncmy 连接 MySQL，训练奖励在库上执行 SQL / `EXPLAIN` 并读结果
   - SwanLab 全程记录训练曲线，实验可复现
+
+### 🔹 [e-commerce-xr-dpo](https://github.com/pk7j7sqryy-ops/e-commerce-xr-dpo)
+
+电商客服 Agent 的 **DPO 训练工作区**：用评测找出「模型值得训练的问题」，再用同题对照证明训练收益。以订单与物流为主场景，对齐客服最终回复的四种决策（`ANSWER` / `CLARIFY` / `DECLINE` / `REQUEST_HANDOFF`），基座 `Qwen3.5-4B`、全程不启用 JEV。（v0.1 设计稿，训练尚未启动）
+
+- **核心技术点 / 亮点**
+  - 一套可落地的**评估指标体系**：任务成功率、工具选择/参数/调用准确率、无依据作答率、误拒率、转人工召回/精确率、事实准确率等，并定义指标与标注字段、运行字段的映射关系
+  - **四类数据分区隔离**：业务回归集 / 训练开发集 / 独立 holdout / 高风险门禁集，训练调参前冻结 holdout，避免数据泄漏
+  - 单条样本字段草案（`expected_types` / `allowed_tool_sequences` / `required_tools` / `success_criteria` 等）与「规则判分优先 + 人工抽验兜底」的评估方式
+  - **安全门禁**：越权或未经允许的写操作不算进平均分，确认发生一次即不通过
 
 ---
 
