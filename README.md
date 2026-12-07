@@ -1,22 +1,81 @@
 <div align="center">
 
-# 🧭 Portfolio · LLM 工程作品集
+# 🧭 llm-portfolio
 
-**sunqiyu** · 专注大模型架构 / 训练微调 / Agentic RL / 推理部署
+### LLM 工程作品集
 
-*从零手搓 Transformer，到 LoRA 微调、GRPO 强化学习、AWQ 量化部署，一条链路走通*
+<br>
+
+<p>
+  从零手搓 Transformer，到 LoRA 微调、GRPO 强化学习、AWQ 量化部署 ——<br>
+  把大模型工程链路一段一段跑通，并留下可复现、可被追问的记录。
+</p>
+
+<p>
+  <img alt="PyTorch" src="https://img.shields.io/badge/PyTorch-From%20Scratch-ee4c2c?style=flat" />
+  <img alt="LoRA" src="https://img.shields.io/badge/LoRA%20%2F%20PEFT-Fine--Tuning-4c8bf5?style=flat" />
+  <img alt="GRPO" src="https://img.shields.io/badge/GRPO-Agentic%20RL-d94a45?style=flat" />
+  <img alt="AWQ" src="https://img.shields.io/badge/AWQ-INT4%20Quantization-7b5cd6?style=flat" />
+</p>
+
+<p>
+  <img alt="LangGraph" src="https://img.shields.io/badge/LangGraph-Orchestration-1c3c3c?style=flat" />
+  <img alt="RAGAS" src="https://img.shields.io/badge/RAGAS-Evaluation-6f42c1?style=flat" />
+  <img alt="SwanLab" src="https://img.shields.io/badge/SwanLab-Experiment%20Tracking-258f4b?style=flat" />
+  <img alt="Python" src="https://img.shields.io/badge/Python-3.10%2B-306998?style=flat" />
+</p>
+
+<p>
+  <a href="#-项目介绍">项目介绍</a> ·
+  <a href="#-关键结果">关键结果</a> ·
+  <a href="#-总览速览">总览速览</a> ·
+  <a href="#-一大模型架构">大模型架构</a> ·
+  <a href="#-二模型训练微调">训练微调</a> ·
+  <a href="#-三强化学习">强化学习</a> ·
+  <a href="#-六其他知识">其他知识</a> ·
+  <a href="#-关于我">关于我</a>
+</p>
+
+<p>
+  <a href="https://github.com/pk7j7sqryy-ops/llm-portfolio">
+    <img alt="visitors" src="https://komarev.com/ghpvc/?username=pk7j7sqryy-ops%2Fllm-portfolio&amp;label=visitors&amp;color=1283c3&amp;style=flat" />
+  </a>
+</p>
 
 </div>
 
 ---
 
-## 📌 关于本仓库
+## 📌 项目介绍
 
-这是我把 GitHub 公开仓库整理成的一份**面试作品地图**，按技术方向归档，方便面试官快速定位我做过什么、做得多深。
+&emsp;&emsp;这是一份**面试作品地图**。我把 GitHub 上公开的仓库按技术方向重新归档，方便面试官在 3 分钟内判断我做过什么、做到了多深。这个仓库主要做三件事：
 
-每个项目标注了：**一句话简介 + 核心技术点 / 亮点 + 可点击跳转**。下面先给一张总览速览表，再按方向逐项展开。
+1. **把链路跑通**：从 Transformer 的每一层，到 LoRA 微调、GRPO 强化学习、AWQ 量化部署，每一段都有能跑的代码和真实的训练记录。
+2. **把指标摆出来**：每个项目都写清了基线 → 结果的对比数字，显存降了多少、RPS 涨了多少、pass@1 翻了几倍，全部可复现、可被追问。
+3. **把工程细节留下**：数据怎么构建、reward 怎么设计、量化后精度怎么对齐、压测怎么压，这些容易在面试里被问住的环节都落在仓库里。
+
+&emsp;&emsp;每个项目标注了：**一句话简介 + 核心技术点 / 亮点 + 可点击跳转**。下面先给一张关键结果速览，再按方向逐项展开。
+
+> *&emsp;&emsp;我做了 6 年安全工程师，转大模型方向最难的不是啃论文，而是「没有卡」。动辄 4 卡、8 卡的训练方案，训推一体的高耦合框架，光把环境配通就能劝退大半人。*
+
+> *&emsp;&emsp;后来接触到远程训练 API 这类基础设施，才第一次在单卡甚至无卡的环境里，把 LoRA 微调、GRPO 强化学习、AWQ 量化部署这一整条链路真跑通了。跑通之后我发现，论文里最核心的东西往往只有几行公式，剩下的工程噪声是可以剥掉的。*
+
+> *&emsp;&emsp;所以我把做过的东西都留在这里：能跑通的代码、能复现的实验配置、能被追问的指标数字。这里的每个项目都在回答同一个问题 —— 这件事，我做到了多深。*
 
 > ⚠️ 说明：账号下另有少量 **fork** 的参考仓库（`agentic-rl-lab`、`deepseek-harness`、`awesome-*` 等），属学习参考资料而非个人原创作品，故不纳入以下清单。
+
+---
+
+## 📈 关键结果
+
+| 项目                | 关键指标                       | 变化                   |
+| ----------------- | -------------------------- | -------------------- |
+| **Text2Sql-GRPO**  | pass@1                     | 38.78% → **77.55%**（+38.77pt，翻倍） |
+| **pytrio_jev**     | Intern-Decision 5 项评测平均准确率  | 76.30% → **83.37%**（+7.07%） |
+| **pytrio_jev**     | AWQ INT4 参数显存             | 9.31 GiB → **4.22 GiB**（-54.7%） |
+| **pytrio_jev**     | 512token / 128 并发 RPS       | 7.00 → **13.48**（+92.57%） |
+| **pytrio_jev**     | P99 延迟                     | 28.03s → **9.50s**（-66.11%） |
+| **js-sft**         | RAGAS 五项指标评测               | SFT 前后完整消融对比          |
 
 ---
 
